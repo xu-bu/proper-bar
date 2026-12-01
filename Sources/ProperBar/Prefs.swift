@@ -26,8 +26,8 @@ enum ScreenMode: String, Codable, CaseIterable {
     case perScreen, mirror, single
     var label: String {
         switch self {
-        case .perScreen: "每个显示器一条任务栏，只显示该显示器上的窗口"
-        case .mirror: "在所有显示器上镜像"
+        case .perScreen: "每条任务栏只显示所在显示器的窗口"
+        case .mirror: "每条任务栏都显示所有窗口"
         case .single: "仅一个显示器"
         }
     }
@@ -155,6 +155,9 @@ final class Prefs: ObservableObject {
     @Published var keepWindowsClear = load("keepWindowsClear", true) { didSet { store("keepWindowsClear", keepWindowsClear) } }
     @Published var screenMode = load("screenMode", ScreenMode.perScreen) { didSet { store("screenMode", screenMode) } }
     @Published var singleScreenName = load("singleScreenName", "") { didSet { store("singleScreenName", singleScreenName) } }
+    // Which screens get a bar in the per-screen and mirror modes; the single mode names its screen instead.
+    @Published var showOnPrimaryScreen = load("showOnPrimaryScreen", true) { didSet { store("showOnPrimaryScreen", showOnPrimaryScreen) } }
+    @Published var showOnOtherScreens = load("showOnOtherScreens", false) { didSet { store("showOnOtherScreens", showOnOtherScreens) } }
     @Published var theme = load("theme", Theme.system) {
         didSet {
             store("theme", theme)

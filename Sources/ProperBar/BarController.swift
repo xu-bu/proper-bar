@@ -49,7 +49,8 @@ final class BarController {
     private var lastInside = Date()
     private var timer: Timer?
 
-    init(screen: NSScreen, showsAllWindows: Bool) {
+    // isPrimary marks the home bar: the primary screen's bar, or the first bar when the primary screen has none.
+    init(screen: NSScreen, isPrimary: Bool, barScreens: Set<CGDirectDisplayID>, showsAllWindows: Bool) {
         self.screen = screen
         panel = BarPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .bar
@@ -59,8 +60,8 @@ final class BarController {
         panel.hasShadow = false
         panel.hidesOnDeactivate = false
 
-        let root = BarView(screenID: screen.displayID, showsAllWindows: showsAllWindows)
-            .environmentObject(BarContext(panel: panel, isPrimary: screen == NSScreen.screens.first))
+        let root = BarView(screenID: screen.displayID, barScreens: barScreens, showsAllWindows: showsAllWindows)
+            .environmentObject(BarContext(panel: panel, isPrimary: isPrimary))
         let host = NSHostingView(rootView: root)
         host.sizingOptions = []
         host.addTrackingArea(NSTrackingArea(rect: .zero, options: [.activeAlways, .inVisibleRect, .mouseEnteredAndExited, .mouseMoved],

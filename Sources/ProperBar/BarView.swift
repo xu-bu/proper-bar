@@ -7,6 +7,7 @@ struct BarView: View {
     @ObservedObject private var prefs = Prefs.shared
     @EnvironmentObject private var bar: BarContext
     let screenID: CGDirectDisplayID
+    let barScreens: Set<CGDirectDisplayID>
     let showsAllWindows: Bool
 
     var body: some View {
@@ -33,7 +34,10 @@ struct BarView: View {
         let screens = NSScreen.screens.map { ($0.displayID, $0.frame) }
         let pinned = Set(prefs.pinned.map(\.id))
         func isHere(_ window: WindowItem) -> Bool {
-            screens.max { $0.1.intersection(window.frame).area < $1.1.intersection(window.frame).area }?.0 == screenID
+            let owner = screens.max { $0.1.intersection(window.frame).area < $1.1.intersection(window.frame).area }?.0
+            // A window on a screen without a bar goes to the home bar, so it is never left out of every bar.
+            guard let owner, barScreens.contains(owner) else { return bar.isPrimary }
+            return owner == screenID
         }
         return state.apps.compactMap { app in
             guard !app.windows.isEmpty else { return bar.isPrimary || pinned.contains(app.id) ? app : nil }

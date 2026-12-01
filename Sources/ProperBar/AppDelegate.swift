@@ -48,7 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let screens: [NSScreen]
         switch prefs.screenMode {
         case .perScreen, .mirror:
-            screens = NSScreen.screens
+            // NSScreen.screens starts with the primary screen (the one with the menu bar).
+            let chosen = NSScreen.screens.enumerated()
+                .filter { $0.offset == 0 ? prefs.showOnPrimaryScreen : prefs.showOnOtherScreens }
+                .map(\.element)
+            screens = chosen.isEmpty ? [NSScreen.screens[0]] : chosen
         case .single:
             screens = [NSScreen.screens.first { $0.localizedName == prefs.singleScreenName } ?? NSScreen.screens[0]]
         }
@@ -58,7 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         bars.forEach { $0.close() }
-        bars = screens.map { BarController(screen: $0, showsAllWindows: prefs.screenMode != .perScreen) }
+        let barScreens = Set(screens.map(\.displayID))
+        bars = screens.map {
+            BarController(screen: $0, isPrimary: $0 == screens[0], barScreens: barScreens, showsAllWindows: prefs.screenMode != .perScreen)
+        }
         barsKey = key
     }
 }

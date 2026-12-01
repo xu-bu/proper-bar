@@ -162,6 +162,12 @@ struct SettingsView: View {
                 picker("显示方式", $prefs.screenMode, ScreenMode.allCases, \.label)
                 if prefs.screenMode == .single {
                     picker("选择显示器", $prefs.singleScreenName, NSScreen.screens.map(\.localizedName), \.self)
+                } else {
+                    // At least one of the two stays on, so there is always a bar.
+                    Toggle("在主显示器上显示任务栏", isOn: $prefs.showOnPrimaryScreen)
+                        .disabled(prefs.showOnPrimaryScreen && !prefs.showOnOtherScreens)
+                    Toggle("在其他显示器上显示任务栏", isOn: $prefs.showOnOtherScreens)
+                        .disabled(prefs.showOnOtherScreens && !prefs.showOnPrimaryScreen)
                 }
             }
 
