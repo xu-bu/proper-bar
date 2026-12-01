@@ -43,6 +43,9 @@ jobs:
           security import "$p12" -k "$SIGN_KEYCHAIN" -P "$P12_PASSWORD" -x -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$SIGN_KEYCHAIN" >/dev/null
           rm -f "$p12"
+          # codesign only finds identities in keychains on the search list, even with --keychain.
+          security list-keychains -d user -s "$SIGN_KEYCHAIN" $(security list-keychains -d user | xargs)
+          security find-identity -p codesigning "$SIGN_KEYCHAIN"
 
       - name: Build and sign
         run: ./scripts/build-app.sh
