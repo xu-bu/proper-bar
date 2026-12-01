@@ -66,7 +66,7 @@ enum SettingsWindow {
         PanelPresenter.shared.dismiss(restoreFocus: false)
         if window == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
-            window.title = "Réglages de ProperBar"
+            window.title = "ProperBar 设置"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.center()
@@ -85,100 +85,100 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Autorisations") {
-                permission("Accessibilité", detail: "Lister et piloter les fenêtres", granted: accessibility) {
+            Section("权限") {
+                permission("辅助功能", detail: "列出并控制窗口", granted: accessibility) {
                     Permissions.requestAccessibility()
                     Permissions.openPane("Privacy_Accessibility")
                 }
-                permission("Enregistrement de l'écran", detail: "Aperçus des fenêtres", granted: screenRecording) {
+                permission("屏幕录制", detail: "窗口预览", granted: screenRecording) {
                     Permissions.requestScreenRecording()
                     Permissions.openPane("Privacy_ScreenCapture")
                 }
             }
 
-            Section("Barre") {
-                picker("Mode", $prefs.mode, BarMode.allCases, \.label)
-                picker("Position", $prefs.position, BarPosition.allCases, \.label)
-                slider("Hauteur de la barre", $prefs.barHeight, 28...80)
-                Toggle("Masquer automatiquement", isOn: $prefs.autoHide)
+            Section("任务栏") {
+                picker("模式", $prefs.mode, BarMode.allCases, \.label)
+                picker("位置", $prefs.position, BarPosition.allCases, \.label)
+                slider("任务栏高度", $prefs.barHeight, 28...80)
+                Toggle("自动隐藏", isOn: $prefs.autoHide)
             }
 
-            Section("Tuiles") {
-                picker("Style", $prefs.tileStyle, TileStyle.allCases, \.label)
-                slider("Taille des icônes", $prefs.iconSize, 14...48)
-                slider("Marge autour des icônes", $prefs.tilePadding, 0...20)
-                slider("Espacement entre les tuiles", $prefs.tileSpacing, 0...16)
+            Section("图块") {
+                picker("样式", $prefs.tileStyle, TileStyle.allCases, \.label)
+                slider("图标大小", $prefs.iconSize, 14...48)
+                slider("图标边距", $prefs.tilePadding, 0...20)
+                slider("图块间距", $prefs.tileSpacing, 0...16)
                 if prefs.mode == .taskbar {
-                    slider("Largeur maximale des tuiles", $prefs.maxTileWidth, Double(Prefs.minTaskbarTileWidth)...360)
+                    slider("图块最大宽度", $prefs.maxTileWidth, Double(Prefs.minTaskbarTileWidth)...360)
                 }
-                Toggle("Surligner au survol", isOn: $prefs.hoverHighlight)
-                Toggle("Agrandir l'icône au survol", isOn: $prefs.hoverZoom)
+                Toggle("悬停时高亮", isOn: $prefs.hoverHighlight)
+                Toggle("悬停时放大图标", isOn: $prefs.hoverZoom)
                     .disabled(prefs.mode != .dock)
-                DisclosureGroup("Indicateur et forme") {
-                    picker("Indicateur", $prefs.indicatorStyle, IndicatorStyle.allCases, \.label)
+                DisclosureGroup("指示器和形状") {
+                    picker("指示器", $prefs.indicatorStyle, IndicatorStyle.allCases, \.label)
                     if prefs.indicatorStyle != .none {
-                        slider("Épaisseur", $prefs.indicatorThickness, 1...8)
+                        slider("粗细", $prefs.indicatorThickness, 1...8)
                         if prefs.indicatorStyle != .dot {
-                            slider("Longueur", $prefs.indicatorLength, 0.1...1, unit: "%", scale: 100, step: 0.05)
+                            slider("长度", $prefs.indicatorLength, 0.1...1, unit: "%", scale: 100, step: 0.05)
                         }
-                        Toggle("Côté bord de l'écran", isOn: $prefs.indicatorAtEdge)
+                        Toggle("靠近屏幕边缘", isOn: $prefs.indicatorAtEdge)
                     }
-                    slider("Arrondi des tuiles", $prefs.tileRadius, 0...14)
+                    slider("图块圆角", $prefs.tileRadius, 0...14)
                 }
             }
 
-            Section("Lanceur") {
-                Picker("Icône", selection: $prefs.launcherSymbol) {
+            Section("启动器") {
+                Picker("图标", selection: $prefs.launcherSymbol) {
                     ForEach(Prefs.launcherSymbols, id: \.symbol) { item in
                         Label(item.name, systemImage: item.symbol).tag(item.symbol)
                     }
                 }
                 .disabled(!prefs.launcherImagePath.isEmpty)
-                LabeledContent("Image personnalisée") {
+                LabeledContent("自定义图片") {
                     HStack {
                         if !prefs.launcherImagePath.isEmpty {
                             Text(URL(fileURLWithPath: prefs.launcherImagePath).lastPathComponent)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                            Button("Retirer") { prefs.launcherImagePath = "" }
+                            Button("移除") { prefs.launcherImagePath = "" }
                         }
-                        Button("Choisir…", action: chooseLauncherImage)
+                        Button("选择…", action: chooseLauncherImage)
                     }
                 }
-                Toggle("Suivre la taille des icônes", isOn: $prefs.launcherFollowsIconSize)
+                Toggle("跟随图标大小", isOn: $prefs.launcherFollowsIconSize)
             }
 
-            Section("Fenêtres") {
-                picker("Regroupement", $prefs.grouping, Grouping.allCases, \.label).disabled(prefs.mode == .dock)
-                picker("Clic sur une app groupée", $prefs.groupClick, GroupClick.allCases, \.label)
-                picker("Ordre des apps", $prefs.order, AppOrder.allCases, \.label)
-                Toggle("Garder les fenêtres agrandies au-dessus de la barre", isOn: $prefs.keepWindowsClear)
+            Section("窗口") {
+                picker("分组", $prefs.grouping, Grouping.allCases, \.label).disabled(prefs.mode == .dock)
+                picker("点击分组的应用时", $prefs.groupClick, GroupClick.allCases, \.label)
+                picker("应用顺序", $prefs.order, AppOrder.allCases, \.label)
+                Toggle("最大化的窗口不被任务栏遮挡", isOn: $prefs.keepWindowsClear)
                     .disabled(prefs.autoHide)
-                Toggle("Aperçus au survol", isOn: $prefs.showPreviews)
-                Toggle("Badges de notification", isOn: $prefs.showBadges)
+                Toggle("悬停时显示预览", isOn: $prefs.showPreviews)
+                Toggle("通知标记", isOn: $prefs.showBadges)
             }
 
-            Section("Écrans") {
-                picker("Affichage", $prefs.screenMode, ScreenMode.allCases, \.label)
+            Section("显示器") {
+                picker("显示方式", $prefs.screenMode, ScreenMode.allCases, \.label)
                 if prefs.screenMode == .single {
-                    picker("Écran", $prefs.singleScreenName, NSScreen.screens.map(\.localizedName), \.self)
+                    picker("选择显示器", $prefs.singleScreenName, NSScreen.screens.map(\.localizedName), \.self)
                 }
             }
 
-            Section("Éléments") {
-                Toggle("Favoris (déposez fichiers et dossiers sur le lanceur)", isOn: $prefs.showFavorites)
-                Toggle("Icônes système", isOn: $prefs.showTray)
-                Toggle("Date et heure", isOn: $prefs.showClock)
-                Toggle("Coin « Afficher le bureau » au bout de la barre", isOn: $prefs.showDesktopEdge)
+            Section("项目") {
+                Toggle("收藏（将文件和文件夹拖到启动器上）", isOn: $prefs.showFavorites)
+                Toggle("系统图标", isOn: $prefs.showTray)
+                Toggle("日期和时间", isOn: $prefs.showClock)
+                Toggle("在任务栏末端显示“显示桌面”角落", isOn: $prefs.showDesktopEdge)
             }
 
-            Section("Apparence") {
-                picker("Thème", $prefs.theme, Theme.allCases, \.label)
+            Section("外观") {
+                picker("主题", $prefs.theme, Theme.allCases, \.label)
             }
 
-            Section("Système") {
-                Toggle("Masquer le Dock de macOS", isOn: $prefs.hideSystemDock)
-                Toggle("Ouvrir ProperBar à l'ouverture de session", isOn: $launchAtLogin)
+            Section("系统") {
+                Toggle("隐藏 macOS 程序坞", isOn: $prefs.hideSystemDock)
+                Toggle("登录时打开 ProperBar", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in
                         _ = try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
                         launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -186,10 +186,10 @@ struct SettingsView: View {
             }
 
             Section {
-                Text("Maintenez ⌃ pour afficher le CPU et la mémoire de chaque app. Glissez une tuile sur une autre pour réordonner, un fichier sur une tuile pour l'ouvrir avec cette app.")
+                Text("按住 ⌃ 可显示每个应用的 CPU 和内存占用。将图块拖到另一个图块上可调整顺序，将文件拖到图块上可用该应用打开。")
                     .font(.callout)
                     .foregroundStyle(.secondary)
-                Button("Quitter ProperBar") { NSApp.terminate(nil) }
+                Button("退出 ProperBar") { NSApp.terminate(nil) }
             }
         }
         .formStyle(.grouped)
@@ -235,7 +235,7 @@ struct SettingsView: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if !granted { Button("Autoriser…", action: request) }
+            if !granted { Button("授权…", action: request) }
         }
     }
 }

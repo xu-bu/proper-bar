@@ -47,7 +47,7 @@ On first launch, grant **Accessibility** (needed to list and control windows) an
 
 - macOS has no API to reserve screen space, so a zoomed window can extend under the bar — same as uBar.
 - Bluetooth power, display brightness, the window id lookup and screen locking rely on private APIs (the same ones used by blueutil, MonitorControl, AltTab…). They are loaded defensively: if a future macOS removes them, only the matching control disappears.
-- The interface is currently in French. English localization is a very welcome first contribution.
+- This fork's interface is in Simplified Chinese (upstream is in French).
 
 ## Contributing
 

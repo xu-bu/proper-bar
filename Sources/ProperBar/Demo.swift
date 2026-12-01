@@ -31,14 +31,14 @@ enum Demo {
                            launchDate: Date(timeIntervalSince1970: TimeInterval(pid)), isActive: active, windows: windows)
         }
         return [
-            app("com.apple.finder", "/System/Library/CoreServices/Finder.app", "Finder", pid: 101, ["Téléchargements"]),
+            app("com.apple.finder", "/System/Library/CoreServices/Finder.app", "Finder", pid: 101, ["下载"]),
             app("com.apple.Safari", "/Applications/Safari.app", "Safari", pid: 102, active: true,
                 ["ProperBar — GitHub", "Apple (France)"]),
-            app("com.apple.mail", "/System/Applications/Mail.app", "Mail", pid: 103, ["Boîte de réception"]),
-            app("com.apple.Notes", "/System/Applications/Notes.app", "Notes", pid: 104, ["Idées de vacances"]),
+            app("com.apple.mail", "/System/Applications/Mail.app", "Mail", pid: 103, ["收件箱"]),
+            app("com.apple.Notes", "/System/Applications/Notes.app", "Notes", pid: 104, ["度假灵感"]),
             app("com.apple.Terminal", "/System/Applications/Utilities/Terminal.app", "Terminal", pid: 105,
                 ["~/dev/proper-bar — zsh"]),
-            app("com.apple.Music", "/System/Applications/Music.app", "Musique", pid: 106, ["Musique"]),
+            app("com.apple.Music", "/System/Applications/Music.app", "音乐", pid: 106, ["音乐"]),
             app("com.apple.MobileSMS", "/System/Applications/Messages.app", "Messages", pid: 107, []),
         ]
     }

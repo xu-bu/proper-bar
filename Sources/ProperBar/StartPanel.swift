@@ -80,7 +80,7 @@ struct StartView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Rechercher une app", text: $query)
+                TextField("搜索应用", text: $query)
                     .textFieldStyle(.plain)
                     .font(.system(size: 14))
                     .focused($searchFocused)
@@ -90,7 +90,7 @@ struct StartView: View {
             .padding(.vertical, 9)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.07)))
 
-            Text(query.isEmpty ? "Toutes les apps" : "\(results.count) résultat\(results.count > 1 ? "s" : "")")
+            Text(query.isEmpty ? "所有应用" : "\(results.count) 个结果")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
 
@@ -133,7 +133,7 @@ struct StartView: View {
                 }
                 .buttonStyle(.plain)
                 .hoverHighlight(radius: 13)
-                .help("Ajouter un dossier")
+                .help("添加文件夹")
             }
         }
         .scrollIndicators(.never)
@@ -144,13 +144,13 @@ struct StartView: View {
             Image(systemName: "person.crop.circle.fill").font(.system(size: 22)).foregroundStyle(.secondary)
             Text(Demo.isOn ? Demo.userName : NSFullUserName()).font(.system(size: 12, weight: .medium))
             Spacer()
-            PowerButton(symbol: "gearshape.fill", label: "Réglages de ProperBar") { SettingsWindow.show() }
+            PowerButton(symbol: "gearshape.fill", label: "ProperBar 设置") { SettingsWindow.show() }
             Divider().frame(height: 18).padding(.horizontal, 4)
-            PowerButton(symbol: "lock.fill", label: "Verrouiller", action: Power.lock)
-            PowerButton(symbol: "moon.zzz.fill", label: "Suspendre", action: Power.sleep)
-            PowerButton(symbol: "rectangle.portrait.and.arrow.right", label: "Fermer la session…", action: Power.logOut)
-            PowerButton(symbol: "arrow.clockwise", label: "Redémarrer…", action: Power.restart)
-            PowerButton(symbol: "power", label: "Éteindre…", action: Power.shutDown)
+            PowerButton(symbol: "lock.fill", label: "锁定屏幕", action: Power.lock)
+            PowerButton(symbol: "moon.zzz.fill", label: "睡眠", action: Power.sleep)
+            PowerButton(symbol: "rectangle.portrait.and.arrow.right", label: "退出登录…", action: Power.logOut)
+            PowerButton(symbol: "arrow.clockwise", label: "重新启动…", action: Power.restart)
+            PowerButton(symbol: "power", label: "关机…", action: Power.shutDown)
         }
     }
 
@@ -191,11 +191,11 @@ private struct AppCell: View {
         .hoverHighlight(active: highlighted, radius: 10)
         .onTapGesture(perform: action)
         .contextMenu {
-            Button("Ouvrir", action: action)
-            Button(Prefs.shared.pinned.contains { $0.path == app.url.path } ? "Déjà dans la barre" : "Garder dans la barre") {
+            Button("打开", action: action)
+            Button(Prefs.shared.pinned.contains { $0.path == app.url.path } ? "已在任务栏中" : "保留在任务栏中") {
                 Prefs.shared.pin(appAt: app.url)
             }
-            Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([app.url]) }
+            Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([app.url]) }
         }
     }
 }
@@ -216,9 +216,9 @@ private struct FolderChip: View {
         .hoverHighlight(radius: 13)
         .onTapGesture { FolderMenu(folder: url).popUpAtMouse() }
         .contextMenu {
-            Button("Ouvrir dans le Finder") { NSWorkspace.shared.open(url) }
+            Button("在访达中打开") { NSWorkspace.shared.open(url) }
             if removable {
-                Button("Retirer") { Prefs.shared.startFolders.removeAll { $0 == url.path } }
+                Button("移除") { Prefs.shared.startFolders.removeAll { $0 == url.path } }
             }
         }
     }

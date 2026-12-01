@@ -5,7 +5,7 @@
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>fr</string>
+	<string>zh_CN</string>
 	<key>CFBundleDisplayName</key>
 	<string>ProperBar</string>
 	<key>CFBundleExecutable</key>
@@ -27,9 +27,9 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>ProperBar envoie les commandes Redémarrer, Éteindre et Fermer la session, et bascule le mode sombre.</string>
+	<string>ProperBar 用它发送重新启动、关机和退出登录命令，以及切换深色模式。</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>ProperBar affiche et bascule l'état du Bluetooth.</string>
+	<string>ProperBar 用它显示和切换蓝牙状态。</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

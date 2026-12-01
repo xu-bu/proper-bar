@@ -217,7 +217,7 @@ enum Audio {
         var name: Unmanaged<CFString>?
         var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
         guard AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &name) == noErr, let value = name?.takeRetainedValue() else {
-            return "Périphérique \(id)"
+            return "设备 \(id)"
         }
         return value as String
     }

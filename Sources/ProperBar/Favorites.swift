@@ -34,10 +34,10 @@ struct FavoriteItem: View {
             .hoverHighlight(radius: CGFloat(prefs.tileRadius), enabled: prefs.hoverHighlight)
             .onTapGesture(perform: open)
             .contextMenu {
-                Button("Ouvrir") { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
-                Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+                Button("打开") { NSWorkspace.shared.open(URL(fileURLWithPath: path)) }
+                Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
                 Divider()
-                Button("Retirer des favoris") { prefs.favorites.removeAll { $0 == path } }
+                Button("从收藏中移除") { prefs.favorites.removeAll { $0 == path } }
             }
             .help(FileManager.default.displayName(atPath: path))
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
@@ -72,7 +72,7 @@ final class FolderMenu: NSMenu, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         removeAllItems()
         let folder = self.folder
-        addItem(ClosureMenuItem("Ouvrir dans le Finder", image: Icons.menu(folder.path)) { NSWorkspace.shared.open(folder) })
+        addItem(ClosureMenuItem("在访达中打开", image: Icons.menu(folder.path)) { NSWorkspace.shared.open(folder) })
         addItem(.separator())
         let items = (try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey], options: [.skipsHiddenFiles]
@@ -86,7 +86,7 @@ final class FolderMenu: NSMenu, NSMenuDelegate {
             addItem(item)
         }
         if items.isEmpty {
-            let empty = NSMenuItem(title: "Dossier vide", action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: "空文件夹", action: nil, keyEquivalent: "")
             empty.isEnabled = false
             addItem(empty)
         }

@@ -65,7 +65,7 @@ struct StartButton: View {
             loadFileURLs(providers) { prefs.favorites.appendUnique(contentsOf: $0.map(\.path)) }
             return true
         }
-        .help("Applications — déposez un fichier ou un dossier ici pour l'ajouter aux favoris")
+        .help("应用程序 — 将文件或文件夹拖到这里即可加入收藏")
     }
 }
 
@@ -286,32 +286,32 @@ struct TileMenu: View {
     var body: some View {
         let tracker = AppState.shared.tracker
         if tile.kind == .window, let window = tile.windows.first {
-            Button(window.isMinimized ? "Restaurer" : "Réduire") {
+            Button(window.isMinimized ? "还原" : "最小化") {
                 window.isMinimized ? tracker.focus(window) : tracker.minimize(window)
             }
-            Button("Fermer la fenêtre") { tracker.close(window) }
+            Button("关闭窗口") { tracker.close(window) }
             Divider()
         } else if tile.windows.count > 1 {
             ForEach(tile.windows) { window in
                 Button(window.title.isEmpty ? tile.name : window.title) { tracker.focus(window) }
             }
             Divider()
-            Button("Fermer toutes les fenêtres") { tile.windows.forEach(tracker.close) }
+            Button("关闭所有窗口") { tile.windows.forEach(tracker.close) }
             Divider()
         }
         if let url = tile.bundleURL {
-            Button(tile.isPinned ? "Retirer de la barre" : "Garder dans la barre") {
+            Button(tile.isPinned ? "从任务栏移除" : "保留在任务栏中") {
                 Prefs.shared.togglePin(id: tile.appID, url: url)
             }
-            Button("Afficher dans le Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            Button("在访达中显示") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         }
         if let pid = tile.pid, let app = NSRunningApplication(processIdentifier: pid) {
-            Button(app.isHidden ? "Afficher" : "Masquer") { _ = app.isHidden ? app.unhide() : app.hide() }
+            Button(app.isHidden ? "显示" : "隐藏") { _ = app.isHidden ? app.unhide() : app.hide() }
             Divider()
-            Button("Quitter") { app.terminate() }
-            Button("Forcer à quitter") { app.forceTerminate() }
+            Button("退出") { app.terminate() }
+            Button("强制退出") { app.forceTerminate() }
         } else {
-            Button("Ouvrir") { TileActions.open(tile) }
+            Button("打开") { TileActions.open(tile) }
         }
     }
 }
@@ -400,9 +400,9 @@ struct ShowDesktopEdge: View {
             .frame(width: horizontal ? 8 : nil, height: horizontal ? nil : 8)
             .hoverHighlight(radius: 0)
             .onTapGesture(perform: Desktop.toggle)
-            .help("Afficher le bureau")
+            .help("显示桌面")
             .accessibilityElement()
-            .accessibilityLabel("Afficher le bureau")
+            .accessibilityLabel("显示桌面")
             .accessibilityIdentifier("show-desktop")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { Desktop.toggle() }

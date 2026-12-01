@@ -4,7 +4,7 @@ import SwiftUI
 
 enum BarMode: String, Codable, CaseIterable {
     case taskbar, dock
-    var label: String { self == .taskbar ? "Barre des tâches" : "Dock" }
+    var label: String { self == .taskbar ? "任务栏" : "程序坞" }
 }
 
 extension BarPosition {
@@ -14,10 +14,10 @@ extension BarPosition {
 
     var label: String {
         switch self {
-        case .bottom: "En bas"
-        case .top: "En haut"
-        case .left: "À gauche"
-        case .right: "À droite"
+        case .bottom: "底部"
+        case .top: "顶部"
+        case .left: "左侧"
+        case .right: "右侧"
         }
     }
 }
@@ -26,9 +26,9 @@ enum ScreenMode: String, Codable, CaseIterable {
     case perScreen, mirror, single
     var label: String {
         switch self {
-        case .perScreen: "Une barre par écran, ses fenêtres"
-        case .mirror: "Miroir sur tous les écrans"
-        case .single: "Un seul écran"
+        case .perScreen: "每个显示器一条任务栏，只显示该显示器上的窗口"
+        case .mirror: "在所有显示器上镜像"
+        case .single: "仅一个显示器"
         }
     }
 }
@@ -44,9 +44,9 @@ enum Theme: String, Codable, CaseIterable {
     }
     var label: String {
         switch self {
-        case .system: "Système"
-        case .light: "Clair"
-        case .dark: "Sombre"
+        case .system: "跟随系统"
+        case .light: "浅色"
+        case .dark: "深色"
         }
     }
 }
@@ -55,10 +55,10 @@ enum IndicatorStyle: String, Codable, CaseIterable {
     case pill, line, dot, none
     var label: String {
         switch self {
-        case .pill: "Pilule"
-        case .line: "Ligne (KDE Plasma)"
-        case .dot: "Point"
-        case .none: "Aucun"
+        case .pill: "胶囊"
+        case .line: "线条（KDE Plasma）"
+        case .dot: "圆点"
+        case .none: "无"
         }
     }
 }
@@ -80,8 +80,8 @@ enum TileStyle: String, CaseIterable {
         switch self {
         case .macOS: "macOS"
         case .plasma: "KDE Plasma"
-        case .dots: "Points (Dock)"
-        case .custom: "Personnalisé"
+        case .dots: "圆点（程序坞）"
+        case .custom: "自定义"
         }
     }
 
@@ -98,9 +98,9 @@ enum TileStyle: String, CaseIterable {
 extension Grouping {
     var label: String {
         switch self {
-        case .automatic: "Automatique"
-        case .always: "Toujours"
-        case .never: "Jamais"
+        case .automatic: "自动"
+        case .always: "始终"
+        case .never: "从不"
         }
     }
 }
@@ -109,9 +109,9 @@ enum GroupClick: String, Codable, CaseIterable {
     case windows, macOS, plasma
     var label: String {
         switch self {
-        case .windows: "Windows : aperçus, la fenêtre active s'y réduit"
-        case .macOS: "macOS : l'app passe devant"
-        case .plasma: "KDE Plasma : une fenêtre après l'autre"
+        case .windows: "Windows：显示预览，再次点击可最小化当前窗口"
+        case .macOS: "macOS：将应用切换到前台"
+        case .plasma: "KDE Plasma：逐个切换窗口"
         }
     }
 }
@@ -119,9 +119,9 @@ enum GroupClick: String, Codable, CaseIterable {
 extension AppOrder {
     var label: String {
         switch self {
-        case .manual: "Manuel (glisser-déposer)"
-        case .launch: "Ordre de lancement"
-        case .alphabetical: "Alphabétique"
+        case .manual: "手动（拖放）"
+        case .launch: "启动顺序"
+        case .alphabetical: "按名称排序"
         }
     }
 }
@@ -208,14 +208,14 @@ final class Prefs: ObservableObject {
     var launcherIconSide: CGFloat { launcherFollowsIconSize ? iconSide : (tileCross * 0.65).rounded() }
 
     static let launcherSymbols: [(name: String, symbol: String)] = [
-        ("Pomme", "apple.logo"),
-        ("Grille", "square.grid.2x2.fill"),
-        ("Points", "circle.grid.3x3.fill"),
-        ("Commande", "command"),
-        ("Étincelles", "sparkles"),
-        ("Maison", "house.fill"),
-        ("Pile", "square.stack.3d.up.fill"),
-        ("Fusée", "paperplane.fill"),
+        ("苹果", "apple.logo"),
+        ("网格", "square.grid.2x2.fill"),
+        ("圆点", "circle.grid.3x3.fill"),
+        ("Command 键", "command"),
+        ("闪光", "sparkles"),
+        ("主页", "house.fill"),
+        ("堆叠", "square.stack.3d.up.fill"),
+        ("纸飞机", "paperplane.fill"),
     ]
 
     var barThickness: CGFloat {

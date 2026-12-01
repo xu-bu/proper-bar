@@ -33,17 +33,17 @@ struct ControlCenterView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 QuickToggle(symbol: sys.wifiOn ? "wifi" : "wifi.slash", title: "Wi-Fi",
-                            subtitle: sys.wifiOn ? (sys.wifiName ?? "Activé") : "Désactivé", isOn: sys.wifiOn) {
+                            subtitle: sys.wifiOn ? (sys.wifiName ?? "已开启") : "已关闭", isOn: sys.wifiOn) {
                     sys.setWiFi(!sys.wifiOn)
                 }
                 if let bluetooth = sys.bluetoothOn {
                     QuickToggle(symbol: "antenna.radiowaves.left.and.right", title: "Bluetooth",
-                                subtitle: bluetooth ? "Activé" : "Désactivé", isOn: bluetooth) {
+                                subtitle: bluetooth ? "已开启" : "已关闭", isOn: bluetooth) {
                         sys.setBluetooth(!bluetooth)
                     }
                 }
-                QuickToggle(symbol: "circle.lefthalf.filled", title: "Mode sombre",
-                            subtitle: sys.darkMode ? "Activé" : "Désactivé", isOn: sys.darkMode) {
+                QuickToggle(symbol: "circle.lefthalf.filled", title: "深色模式",
+                            subtitle: sys.darkMode ? "已开启" : "已关闭", isOn: sys.darkMode) {
                     sys.toggleDarkMode()
                 }
             }
@@ -71,7 +71,7 @@ struct ControlCenterView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "hifispeaker.fill").foregroundStyle(.secondary)
-                    Text(sys.outputs.first { $0.id == sys.currentOutput }?.name ?? "Sortie audio").lineLimit(1)
+                    Text(sys.outputs.first { $0.id == sys.currentOutput }?.name ?? "音频输出").lineLimit(1)
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 9)).foregroundStyle(.secondary)
                 }
@@ -94,7 +94,7 @@ struct ControlCenterView: View {
                 }
                 Spacer()
                 if !sys.ejectable.isEmpty {
-                    PillButton(symbol: "eject.fill", title: sys.ejectable.count > 1 ? "Éjecter \(sys.ejectable.count) disques" : "Éjecter") {
+                    PillButton(symbol: "eject.fill", title: sys.ejectable.count > 1 ? "推出 \(sys.ejectable.count) 个磁盘" : "推出") {
                         sys.ejectAll()
                     }
                 }
@@ -102,7 +102,7 @@ struct ControlCenterView: View {
                     PanelPresenter.shared.dismiss(restoreFocus: false)
                     NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/System Settings.app"))
                 }
-                .help("Réglages Système")
+                .help("系统设置")
             }
         }
         .padding(16)
@@ -114,9 +114,9 @@ struct ControlCenterView: View {
     }
 
     private func batteryDetail(_ battery: Battery) -> String {
-        let state = battery.charging ? "En charge" : battery.onAC ? "Sur secteur" : "Sur batterie"
+        let state = battery.charging ? "正在充电" : battery.onAC ? "使用电源适配器" : "使用电池"
         guard let cycles = sys.cycleCount else { return state }
-        return "\(state) · \(cycles) cycles"
+        return "\(state) · 循环 \(cycles) 次"
     }
 }
 
