@@ -1,0 +1,73 @@
+name: Release
+
+# Builds, signs and publishes ProperBar for a pushed version tag (v0.1.1, ...). The signing identity lives only in
+# the repo secrets MACOS_SIGNING_P12 (base64 .p12) and MACOS_SIGNING_P12_PASSWORD, and only this job can read them.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    env:
+      SIGN_IDENTITY: Proper Bar Release Signing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag matches the app version
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the Info.plist version $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$RUNNER_TEMP/signing.keychain-db" >> "$GITHUB_ENV"
+
+      - name: Import the signing identity
+        env:
+          P12: ${{ secrets.MACOS_SIGNING_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
+        run: |
+          keychain_password=$(openssl rand -base64 24)
+          p12="$RUNNER_TEMP/id.p12"
+          printf %s "$P12" | base64 --decode > "$p12"
+          security create-keychain -p "$keychain_password" "$SIGN_KEYCHAIN"
+          security set-keychain-settings -lut 1800 "$SIGN_KEYCHAIN"
+          security unlock-keychain -p "$keychain_password" "$SIGN_KEYCHAIN"
+          security import "$p12" -k "$SIGN_KEYCHAIN" -P "$P12_PASSWORD" -x -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$keychain_password" "$SIGN_KEYCHAIN" >/dev/null
+          rm -f "$p12"
+
+      - name: Build and sign
+        run: ./scripts/build-app.sh
+
+      - name: Check the signature
+        run: codesign -dvv build/ProperBar.app 2>&1 | grep -x "Authority=$SIGN_IDENTITY"
+
+      - name: Package
+        run: ./scripts/make-dmg.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dmg="build/ProperBar-$VERSION.dmg"
+          {
+            cat .github/release-notes.md
+            echo
+            echo '```'
+            (cd build && shasum -a 256 "ProperBar-$VERSION.dmg")
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "$dmg" --repo "$GITHUB_REPOSITORY" \
+            --title "ProperBar $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
+
+      - name: Remove the signing keychain
+        if: always()
+        run: security delete-keychain "$SIGN_KEYCHAIN" || true

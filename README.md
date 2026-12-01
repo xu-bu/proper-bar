@@ -32,16 +32,20 @@ ProperBar replaces the macOS Dock with a full-width bar: a compact **Dock mode**
 
 ## Install
 
-Requires macOS 15 or later and a Swift 6 toolchain (Xcode, or just the Command Line Tools: `xcode-select --install`).
+Requires macOS 15 or later on an Apple silicon Mac.
+
+Download the `.dmg` from [Releases](https://github.com/xu-bu/proper-bar/releases), drag **ProperBar** to **Applications** and open it. The app is not notarized, so the first launch is blocked: allow it in **System Settings → Privacy & Security → Open Anyway**.
+
+On first launch, grant **Accessibility** (needed to list and control windows) and **Screen Recording** (needed for previews only). Every release is signed by GitHub Actions with the same identity, kept only in the repo secrets, so those grants survive updates.
+
+To build from source instead (Xcode, or just the Command Line Tools: `xcode-select --install`):
 
 ```bash
-git clone https://github.com/manuelLandreau/proper-bar.git
-cd proper-bar
 ./scripts/build-app.sh
-open ~/Applications/ProperBar.app
+open build/ProperBar.app
 ```
 
-On first launch, grant **Accessibility** (needed to list and control windows) and **Screen Recording** (needed for previews only). The build script signs the app with a local self-signed identity so those grants survive rebuilds.
+A local build gets an ad-hoc signature, so macOS asks for the grants again after each build.
 
 ## Good to know
 
@@ -55,8 +59,9 @@ Contributions are welcome — bug reports, ideas and pull requests alike. Please
 
 ```bash
 ./scripts/test.sh          # unit tests (tile grouping and ordering)
-./scripts/build-app.sh     # build, sign and install the app
-open -n ~/Applications/ProperBar.app --args --demo --demo-panel start   # sample data, handy for screenshots
+./scripts/build-app.sh     # build build/ProperBar.app (ad-hoc signed)
+./scripts/make-dmg.sh      # package the built app into build/ProperBar-<version>.dmg
+open -n build/ProperBar.app --args --demo --demo-panel start   # sample data, handy for screenshots
 ```
 
 `Sources/ProperBarCore` holds the pure tile logic and its tests; `Sources/ProperBar` is the app.
