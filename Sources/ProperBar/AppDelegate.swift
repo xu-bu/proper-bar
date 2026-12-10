@@ -38,6 +38,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    // The app has no Dock icon or window of its own: opening it again (Spotlight, Finder, Launchpad) would show nothing.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !Demo.isOn { SettingsWindow.show() }
+        return false
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         // Quitting with the Dock hidden would leave the user with no way to switch apps.
         DockHider.apply(false)
