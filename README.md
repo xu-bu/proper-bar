@@ -45,7 +45,7 @@ To build from source instead (Xcode, or just the Command Line Tools: `xcode-sele
 open build/ProperBar.app
 ```
 
-A local build gets an ad-hoc signature, so macOS asks for the grants again after each build.
+A local build gets an ad-hoc signature, so macOS asks for the grants again after each build. To keep them, create a self-signed code-signing certificate named `ProperBar Dev` in your login keychain (Keychain Access → Certificate Assistant → Create a Certificate, type *Code Signing*): `build-app.sh` signs with it when it finds it, and after one last grant the next builds keep theirs.
 
 ## Good to know
 
@@ -59,7 +59,7 @@ Contributions are welcome — bug reports, ideas and pull requests alike. Please
 
 ```bash
 ./scripts/test.sh          # unit tests (tile grouping and ordering)
-./scripts/build-app.sh     # build build/ProperBar.app (ad-hoc signed)
+./scripts/build-app.sh     # build build/ProperBar.app (signed with ProperBar Dev if present, else ad-hoc)
 ./scripts/make-dmg.sh      # package the built app into build/ProperBar-<version>.dmg
 open -n build/ProperBar.app --args --demo --demo-panel start   # sample data, handy for screenshots
 ```
