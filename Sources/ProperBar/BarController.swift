@@ -23,6 +23,26 @@ private final class ArrowCursor: NSResponder {
     override func mouseMoved(with event: NSEvent) { NSCursor.arrow.set() }
 }
 
+// No public API says whether a display shows a full-screen app. CGSCopyManagedDisplaySpaces is the private call yabai and
+// AltTab use: a Space of type 4 is a full-screen (or Split View) Space.
+enum FullScreenSpace {
+    private typealias Connection = @convention(c) () -> Int32
+    private typealias CopySpaces = @convention(c) (Int32) -> Unmanaged<CFArray>?
+    private static let handle = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY)
+    private static let connection = dlsym(handle, "_CGSDefaultConnection").map { unsafeBitCast($0, to: Connection.self)() }
+    private static let copySpaces = dlsym(handle, "CGSCopyManagedDisplaySpaces").map { unsafeBitCast($0, to: CopySpaces.self) }
+
+    static func isShown(on display: CGDirectDisplayID) -> Bool {
+        guard let connection, let copySpaces,
+              let displays = copySpaces(connection)?.takeRetainedValue() as? [[String: Any]] else { return false }
+        let uuid = CGDisplayCreateUUIDFromDisplayID(display).map { CFUUIDCreateString(nil, $0.takeRetainedValue()) as String }
+        // With "Displays have separate Spaces" off there is a single entry, "Main", shared by every display.
+        let entry = displays.first { ($0["Display Identifier"] as? String)?.caseInsensitiveCompare(uuid ?? "") == .orderedSame }
+            ?? (displays.count == 1 ? displays.first : nil)
+        return ((entry?["Current Space"] as? [String: Any])?["type"] as? Int) == 4
+    }
+}
+
 final class BarContext: ObservableObject {
     weak var panel: NSPanel?
     let isPrimary: Bool
@@ -48,6 +68,8 @@ final class BarController {
     private var shown = true
     private var lastInside = Date()
     private var timer: Timer?
+    private var inFullScreen = false
+    private var spaceObservers: [NSObjectProtocol] = []
 
     // isPrimary marks the home bar: the primary screen's bar, or the first bar when the primary screen has none.
     init(screen: NSScreen, isPrimary: Bool, barScreens: Set<CGDirectDisplayID>, showsAllWindows: Bool) {
@@ -69,6 +91,25 @@ final class BarController {
         panel.contentView = Chrome.wrap(host, cornerRadius: 0)
         layout()
         panel.orderFrontRegardless()
+
+        // An accessory app's windows that join all Spaces also show over full-screen apps: step aside there, like the
+        // Windows taskbar does.
+        let center = NSWorkspace.shared.notificationCenter
+        spaceObservers = [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification].map {
+            center.addObserver(forName: $0, object: nil, queue: .main) { [weak self] _ in
+                self?.updateFullScreen()
+                // The Space type can lag the notification while the full-screen animation runs.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self?.updateFullScreen() }
+            }
+        }
+        updateFullScreen()
+    }
+
+    private func updateFullScreen() {
+        let value = FullScreenSpace.isShown(on: screen.displayID)
+        guard value != inFullScreen else { return }
+        inFullScreen = value
+        if value { panel.orderOut(nil) } else { panel.orderFrontRegardless() }
     }
 
     func layout() {
@@ -87,6 +128,7 @@ final class BarController {
 
     func close() {
         timer?.invalidate()
+        spaceObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
         panel.orderOut(nil)
     }
 
@@ -107,6 +149,7 @@ final class BarController {
     }
 
     private func tick() {
+        guard !inFullScreen else { return }
         let mouse = NSEvent.mouseLocation
         let inside = panel.frame.insetBy(dx: -4, dy: -4).contains(mouse)
             || PreviewController.shared.isVisible || PanelPresenter.shared.isVisible || MenuTracking.isOpen
