@@ -12,7 +12,13 @@ final class WindowFitter {
     static let shared = WindowFitter()
 
     var areas: () -> [Area] = { [] }
-    private var attempts: [CGWindowID: CGRect] = [:]
+    private struct Attempt {
+        let target: CGRect
+        var count: Int
+        var at: Date
+    }
+
+    private var attempts: [CGWindowID: Attempt] = [:]
 
     func fit(_ apps: [AppItem]) {
         let prefs = Prefs.shared
@@ -29,9 +35,17 @@ final class WindowFitter {
                 attempts[window.id] = nil
                 continue
             }
-            // An app that refuses the new size would otherwise be retried on every refresh.
-            guard attempts[window.id] != target else { continue }
-            attempts[window.id] = target
+            // A resize sent while Zoom or Fill still animates is overridden by the animation's end, which leaves the same
+            // target: retry a few times, a second apart. An app that refuses the size is then left alone.
+            let now = Date()
+            if var attempt = attempts[window.id], attempt.target == target {
+                guard attempt.count < 3, now.timeIntervalSince(attempt.at) > 1 else { continue }
+                attempt.count += 1
+                attempt.at = now
+                attempts[window.id] = attempt
+            } else {
+                attempts[window.id] = Attempt(target: target, count: 1, at: now)
+            }
             AppState.shared.tracker.setFrame(window.id, target)
         }
         attempts = attempts.filter { live.contains($0.key) }

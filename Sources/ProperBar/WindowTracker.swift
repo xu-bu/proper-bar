@@ -21,6 +21,7 @@ final class WindowTracker {
     private var windowsByPID: [pid_t: [WindowItem]] = [:]
     private var stalledUntil: [pid_t: Date] = [:]
     private var refreshPending = false
+    private var settleRefresh: DispatchWorkItem?
     private var trusted = AXIsProcessTrusted()
 
     func start() {
@@ -42,6 +43,13 @@ final class WindowTracker {
         guard !refreshPending else { return }
         refreshPending = true
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.refresh() }
+    }
+
+    private func refreshWhenSettled() {
+        settleRefresh?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.scheduleRefresh() }
+        settleRefresh = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
     }
 
     func focus(_ window: WindowItem) {
@@ -190,6 +198,9 @@ final class WindowTracker {
             // A drag or a live resize posts these continuously: a full refresh per event would rebuild every bar ~30×/s.
             let continuous = [kAXWindowMovedNotification, kAXWindowResizedNotification].contains(notification as String)
             tracker.scheduleRefresh(after: continuous ? 0.25 : 0.03)
+            // Zoom and Fill animate, and some apps post nothing once the window lands: look again after it settles, or
+            // the window keeps its final frame, under the bar, until the 2 s timer.
+            if continuous { tracker.refreshWhenSettled() }
         }
         guard AXObserverCreate(pid, callback, &created) == .success, let observer = created else { return }
         let element = AXUIElementCreateApplication(pid)
