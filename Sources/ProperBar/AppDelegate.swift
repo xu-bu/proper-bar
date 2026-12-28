@@ -31,7 +31,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             self?.reconcileBars(force: true)
         }
-        DockHider.apply(Prefs.shared.hideSystemDock)
         if !Permissions.accessibility {
             Permissions.requestAccessibility()
             SettingsWindow.show()
@@ -52,16 +51,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func reconcileBars(force: Bool = false) {
         let prefs = Prefs.shared
         let screens: [NSScreen]
-        switch prefs.screenMode {
-        case .perScreen, .mirror:
-            // NSScreen.screens starts with the primary screen (the one with the menu bar).
-            let chosen = NSScreen.screens.enumerated()
-                .filter { $0.offset == 0 ? prefs.showOnPrimaryScreen : prefs.showOnOtherScreens }
-                .map(\.element)
-            screens = chosen.isEmpty ? [NSScreen.screens[0]] : chosen
-        case .single:
-            screens = [NSScreen.screens.first { $0.localizedName == prefs.singleScreenName } ?? NSScreen.screens[0]]
+        // With a single display there is no bar at all, and the macOS Dock stays. The demo keeps its bar for screenshots.
+        if NSScreen.screens.count < 2, !Demo.isOn {
+            screens = []
+        } else {
+            switch prefs.screenMode {
+            case .perScreen, .mirror:
+                // NSScreen.screens starts with the primary screen (the one with the menu bar).
+                let chosen = NSScreen.screens.enumerated()
+                    .filter { $0.offset == 0 ? prefs.showOnPrimaryScreen : prefs.showOnOtherScreens }
+                    .map(\.element)
+                screens = chosen.isEmpty ? [NSScreen.screens[0]] : chosen
+            case .single:
+                screens = [NSScreen.screens.first { $0.localizedName == prefs.singleScreenName } ?? NSScreen.screens[0]]
+            }
         }
+        // Without a bar, a hidden Dock would leave no way to switch apps.
+        if !Demo.isOn { DockHider.apply(prefs.hideSystemDock && !screens.isEmpty) }
         let key = prefs.screenMode.rawValue + screens.map { "\($0.displayID)" }.joined(separator: ",")
         guard force || key != barsKey else {
             bars.forEach { $0.layout() }

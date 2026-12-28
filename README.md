@@ -27,7 +27,7 @@ ProperBar replaces the macOS Dock with a full-width bar: a compact **Dock mode**
 - **Quick settings**: Wi-Fi, Bluetooth, dark mode, volume and mute, display brightness, audio output, battery and charge cycles, eject all disks.
 - **Clock** with a calendar and analog clock.
 - **Notification badges** mirrored from the Dock, **CPU and memory** per app while holding ⌃.
-- **Multiple displays**: one bar per screen showing its own windows, mirrored bars, or a single screen.
+- **Multiple displays**: one bar per screen showing its own windows, mirrored bars, or a single screen. With a single display connected there is no bar: the macOS Dock is left as is.
 - Optionally **hides the macOS Dock** (restored when ProperBar quits) and starts at login.
 
 ## Install

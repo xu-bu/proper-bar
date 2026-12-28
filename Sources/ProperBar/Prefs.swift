@@ -170,12 +170,8 @@ final class Prefs: ObservableObject {
     @Published var showTray = load("showTray", true) { didSet { store("showTray", showTray) } }
     @Published var showClock = load("showClock", true) { didSet { store("showClock", showClock) } }
     @Published var showDesktopEdge = load("showDesktopEdge", true) { didSet { store("showDesktopEdge", showDesktopEdge) } }
-    @Published var hideSystemDock = load("hideSystemDock", false) {
-        didSet {
-            store("hideSystemDock", hideSystemDock)
-            DockHider.apply(hideSystemDock)
-        }
-    }
+    // Applied by AppDelegate.reconcileBars, which keeps the Dock while there is no bar.
+    @Published var hideSystemDock = load("hideSystemDock", false) { didSet { store("hideSystemDock", hideSystemDock) } }
     @Published var pinned = load("pinned", [PinnedApp]()) { didSet { store("pinned", pinned) } }
     @Published var manualOrder = load("manualOrder", [String]()) { didSet { store("manualOrder", manualOrder) } }
     @Published var favorites = load("favorites", [String]()) { didSet { store("favorites", favorites) } }
