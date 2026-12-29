@@ -68,8 +68,10 @@ final class DemoApp {
     var windows: [AXElement] { (root.value(kAXWindowsAttribute) as? [AXUIElement] ?? []).map(AXElement.init) }
 
     /// Bars exist on every screen: keep the one on the main display so frames compare against a known screen.
-    func element(_ identifier: String) -> AXElement? {
-        windows.flatMap { $0.all { $0.identifier == identifier } }.first { mainScreen.contains($0.frame.center) }
+    func element(_ identifier: String) -> AXElement? { elements(identifier).first }
+
+    func elements(_ identifier: String) -> [AXElement] {
+        windows.flatMap { $0.all { $0.identifier == identifier } }.filter { mainScreen.contains($0.frame.center) }
     }
 
     func labeled(_ label: String) -> AXElement? {

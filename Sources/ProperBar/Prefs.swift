@@ -198,6 +198,7 @@ final class Prefs: ObservableObject {
 
     static let crossInset: CGFloat = 4
     static let minTaskbarTileWidth: CGFloat = 132
+    static let minTileLength: CGFloat = 14
 
     var thickness: CGFloat { CGFloat(barHeight) }
     var isCompact: Bool { barHeight < 38 }

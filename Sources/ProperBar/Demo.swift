@@ -30,6 +30,10 @@ enum Demo {
             return AppItem(id: id, pid: pid, bundleURL: URL(fileURLWithPath: path), name: name,
                            launchDate: Date(timeIntervalSince1970: TimeInterval(pid)), isActive: active, windows: windows)
         }
+        // Extra single-window apps, which grouping cannot fold, to crowd the bar.
+        let extra = (0..<(value("--demo-extra-apps").flatMap { Int($0) } ?? 0)).map { i in
+            app("demo.extra\(i)", "/System/Applications/TextEdit.app", "TextEdit", pid: pid_t(200 + i), ["未命名 \(i + 1)"])
+        }
         return [
             app("com.apple.finder", "/System/Library/CoreServices/Finder.app", "Finder", pid: 101, ["下载"]),
             app("com.apple.Safari", "/Applications/Safari.app", "Safari", pid: 102, active: true,
@@ -40,7 +44,7 @@ enum Demo {
                 ["~/dev/proper-bar — zsh"]),
             app("com.apple.Music", "/System/Applications/Music.app", "音乐", pid: 106, ["音乐"]),
             app("com.apple.MobileSMS", "/System/Applications/Messages.app", "Messages", pid: 107, []),
-        ]
+        ] + extra
     }
 
     static func configure(_ prefs: Prefs) {

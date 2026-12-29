@@ -85,19 +85,21 @@ struct TilesView: View {
             let length = horizontal ? geo.size.width : geo.size.height
             let cross = horizontal ? geo.size.height : geo.size.width
             let dockLength = prefs.iconSide + CGFloat(prefs.tilePadding)
-            let minLength = !taskbar ? dockLength : horizontal ? Prefs.minTaskbarTileWidth : prefs.tileCross
-            let capacity = max(1, Int((length + spacing) / (minLength + spacing)))
+            // Automatic grouping starts below this length; once it has folded all it can, the tiles shrink past it.
+            let groupingLength = !taskbar ? dockLength : horizontal ? Prefs.minTaskbarTileWidth : prefs.tileCross
+            let capacity = max(1, Int((length + spacing) / (groupingLength + spacing)))
             let tiles = makeTiles(apps: apps, pinned: prefs.pinned, grouping: taskbar ? prefs.grouping : .always,
                                   order: prefs.order, manualOrder: prefs.manualOrder, capacity: capacity)
-            let fitted = horizontal && taskbar
-                ? min(max(CGFloat(prefs.maxTileWidth), minLength), max(minLength, (length + spacing) / CGFloat(max(tiles.count, 1)) - spacing))
-                : minLength
+            let preferred = horizontal && taskbar ? max(CGFloat(prefs.maxTileWidth), groupingLength) : groupingLength
+            let fitted = fittedTileLength(count: tiles.count, available: length, spacing: spacing,
+                                          preferred: preferred, minimum: Prefs.minTileLength)
+            let size = CGSize(width: horizontal ? fitted : cross, height: horizontal ? cross : fitted)
             let stack = prefs.position.stack(spacing: spacing)
             ScrollView(horizontal ? .horizontal : .vertical) {
                 stack {
                     ForEach(tiles) { tile in
-                        TileView(tile: tile, siblings: tiles)
-                            .frame(width: horizontal ? fitted : cross, height: horizontal ? cross : fitted)
+                        TileView(tile: tile, siblings: tiles, size: size)
+                            .frame(width: size.width, height: size.height)
                             .transition(.opacity.combined(with: .scale(scale: 0.9)))
                     }
                 }
@@ -105,6 +107,7 @@ struct TilesView: View {
                 .animation(Motion.layout, value: fitted)
             }
             .scrollIndicators(.never)
+            .accessibilityIdentifier("tiles")
             .frame(width: geo.size.width, height: geo.size.height, alignment: horizontal ? .leading : .top)
         }
     }
@@ -113,6 +116,7 @@ struct TilesView: View {
 struct TileView: View {
     let tile: Tile
     let siblings: [Tile]
+    let size: CGSize
     @ObservedObject private var state = AppState.shared
     @ObservedObject private var prefs = Prefs.shared
     @EnvironmentObject private var bar: BarContext
@@ -124,7 +128,7 @@ struct TileView: View {
 
     var body: some View {
         content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: prefs.mode == .taskbar ? .leading : .center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: showsTitle ? .leading : .center)
             .background(RoundedRectangle(cornerRadius: CGFloat(prefs.tileRadius), style: .continuous).fill(fill))
             .overlay {
                 if tile.isRunning && prefs.indicatorStyle != .none {
@@ -151,8 +155,8 @@ struct TileView: View {
     }
 
     @ViewBuilder private var content: some View {
-        if prefs.mode == .taskbar {
-            HStack(spacing: 7) {
+        if showsTitle {
+            HStack(spacing: Self.titleGap) {
                 icon
                 VStack(alignment: .leading, spacing: 0) {
                     Text(tile.title)
@@ -184,13 +188,23 @@ struct TileView: View {
         }
     }
 
+    private static let titleGap: CGFloat = 7
+
+    private var iconSide: CGFloat { min(prefs.iconSide, size.width, size.height) }
+
+    /// A crowded taskbar drops the titles before they shrink to a lone letter or an ellipsis.
+    private var showsTitle: Bool {
+        prefs.mode == .taskbar && size.width - iconSide - 2 * CGFloat(prefs.tilePadding) - Self.titleGap >= 24
+    }
+
     private var fontSize: CGFloat { prefs.isCompact ? 11 : 12 }
 
     private var icon: some View {
         Image(nsImage: Icons.app(tile.bundleURL, pid: tile.pid))
             .resizable()
             .interpolation(.high)
-            .frame(width: prefs.iconSide, height: prefs.iconSide)
+            .frame(width: iconSide, height: iconSide)
+            .accessibilityLabel(showsTitle ? "" : tile.title)
             .scaleEffect(hovering && prefs.mode == .dock && prefs.hoverZoom ? 1.1 : 1)
             .overlay(alignment: .topTrailing) {
                 if let badge { BadgeView(text: badge).offset(x: 7, y: -5) }

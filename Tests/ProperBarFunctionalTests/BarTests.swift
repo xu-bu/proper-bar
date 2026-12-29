@@ -52,6 +52,19 @@ struct BarTests {
         #expect(before + added > mainBar(app).height - 8, "the margin must push the tile past the old square cap")
     }
 
+    @Test(arguments: ["taskbar", "dock"], [12, 40])
+    func crowdedTilesShrinkTogetherInsteadOfBeingCutOff(mode: String, extra: Int) async throws {
+        let app = try await DemoApp(["--demo-mode", mode, "--demo-extra-apps", "\(extra)"])
+        try #require(await eventually { app.elements("tile").count >= extra })
+        try await Task.sleep(for: .milliseconds(500))
+        let tiles = app.elements("tile").map(\.frame).sorted { $0.minX < $1.minX }
+        let strip = try #require(app.elements("tiles").first).frame
+
+        #expect(tiles.count >= extra + 7, "tiles past the end of the bar are missing")
+        #expect(tiles.allSatisfy { abs($0.width - tiles[0].width) <= 1 }, "uneven widths \(tiles.map(\.width))")
+        #expect((tiles.last?.maxX ?? .infinity) <= strip.maxX + 1, "the last tile ends past \(strip)")
+    }
+
     @Test func showDesktopCornerSitsAtTheBottomRightCorner() async throws {
         let app = try await DemoApp()
         let corner = try #require(app.element("show-desktop")).frame

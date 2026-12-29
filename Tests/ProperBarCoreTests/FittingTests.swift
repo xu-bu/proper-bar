@@ -34,3 +34,17 @@ private let visible = CGRect(x: 0, y: 0, width: 1512, height: 950)
     let bar = CGRect(x: 0, y: 0, width: 210, height: 950)
     #expect(fittedFrame(visible, visible: visible, bar: bar, edge: .left) == CGRect(x: 210, y: 0, width: 1302, height: 950))
 }
+
+@Test func tilesKeepTheirPreferredLengthWhileTheyFit() {
+    #expect(fittedTileLength(count: 3, available: 1000, spacing: 2, preferred: 232, minimum: 14) == 232)
+    #expect(fittedTileLength(count: 0, available: 1000, spacing: 2, preferred: 232, minimum: 14) == 232)
+}
+
+@Test(arguments: [5, 10, 30, 60]) func crowdedTilesShareTheWholeBar(count: Int) {
+    let length = fittedTileLength(count: count, available: 1000, spacing: 2, preferred: 232, minimum: 14)
+    #expect(abs(CGFloat(count) * (length + 2) - 2 - 1000) < 0.001)
+}
+
+@Test func tilesStopShrinkingAtTheMinimum() {
+    #expect(fittedTileLength(count: 500, available: 1000, spacing: 2, preferred: 232, minimum: 14) == 14)
+}

@@ -5,6 +5,13 @@ public enum BarPosition: String, Codable, CaseIterable, Sendable {
     public var isHorizontal: Bool { self == .bottom || self == .top }
 }
 
+/// Every tile gets the same length: its preferred one while they all fit, else an equal share of the bar. Past `minimum`
+/// a tile is too small to click, and the bar scrolls instead.
+public func fittedTileLength(count: Int, available: CGFloat, spacing: CGFloat, preferred: CGFloat, minimum: CGFloat) -> CGFloat {
+    let share = (available + spacing) / CGFloat(max(count, 1)) - spacing
+    return min(preferred, max(minimum, share))
+}
+
 /// Only a window snapped to the screen edge under the bar is moved; one the user dragged there by hand is left alone.
 public func fittedFrame(_ frame: CGRect, visible: CGRect, bar: CGRect, edge: BarPosition) -> CGRect? {
     let tolerance: CGFloat = 4
